@@ -263,8 +263,10 @@ const LINK_STEPS = [
 let LINK_META = { scaled: false, length: 0, step: 0 };
 function lastLinkMeta() { return LINK_META; }
 
+/* The link base, without whatever is already in the address bar:
+   a room query or a payload hash must not be nested into the next link. */
 function baseUrl() {
-  return location.href.split('#')[0];
+  return location.origin + location.pathname;
 }
 
 function loadImageEl(src) {
@@ -342,7 +344,10 @@ async function buildLink(state) {
 /* ---- draft on this device (so a refresh does not lose progress) ---- */
 function saveDraft(state) {
   try {
-    localStorage.setItem(LS_KEY, JSON.stringify(coreOf(state)));
+    const core = coreOf(state);
+    /* the room code belongs to this device's draft, not to the link payload */
+    if (state.roomCode) core.roomCode = state.roomCode;
+    localStorage.setItem(LS_KEY, JSON.stringify(core));
   } catch (e) { /* storage full / private mode: ignore */ }
 }
 
@@ -356,6 +361,11 @@ function loadDraft() {
     st.created = obj.created || todayStamp();
     st.hostPhotos = obj.hostPhotos || blankPhotos();
     st.partnerPhotos = obj.partnerPhotos || blankPhotos();
+    if (obj.roomCode) {
+      st.roomCode = obj.roomCode;
+      st.hostUrls = st.hostPhotos.slice();
+      st.partnerUrls = st.partnerPhotos.slice();
+    }
     return st;
   } catch (e) {
     return null;

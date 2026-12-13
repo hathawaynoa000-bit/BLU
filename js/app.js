@@ -50,6 +50,7 @@ const els = {
   errMsg: document.getElementById('err-msg'),
   errActions: document.getElementById('err-actions'),
   siteCredit: document.getElementById('site-credit'),
+  sitePrivacy: document.getElementById('site-privacy'),
 };
 
 let state = null;
@@ -215,13 +216,41 @@ function finishSide(side) {
   Camera.stop();
   session = null;
   if (side === 'host') showShare('host-share');
-  else { writeHash().then(() => showShare('final')); }
+  else showShare('final');
+}
+
+/* ---------- room vs link: where the photos actually get stored ---------- */
+
+/* With Supabase configured, the link shrinks to a room code and the photos
+   stay full size in storage. Without it, everything stays inside the URL. */
+async function prepareRoom() {
+  if (!Room.enabled() || !state) return false;
+  if (!hasAny(state.hostPhotos)) return false;
+  try {
+    if (state.roomCode) await Room.sync(state);
+    else await Room.create(state);
+    state.roomError = false;
+    saveDraft(state);
+    return true;
+  } catch (e) {
+    state.roomError = true;
+    return false;
+  }
+}
+
+function roomLink(code) {
+  return baseUrl() + '?r=' + code;
 }
 
 /* ---------- keep the URL carrying the latest data ---------- */
 let hashWriteSeq = 0;
 async function writeHash() {
   const seq = ++hashWriteSeq;
+  if (state.roomCode) {
+    const link = roomLink(state.roomCode);
+    if (seq === hashWriteSeq) history.replaceState(null, '', '?r=' + state.roomCode);
+    return link;
+  }
   const link = await buildLink(state);
   if (seq === hashWriteSeq) {
     history.replaceState(null, '', '#d=' + link.split('#d=')[1]);
@@ -309,22 +338,32 @@ async function showShare(mode) {
   const partner = state.partnerName || 'your partner';
   const side = localSide();
 
+  /* Host finished and partner finished are the two moments photos need to
+     leave the browser. In room mode that is an upload; otherwise nothing. */
+  const roomMode = (mode === 'host-share' || mode === 'final') ? await prepareRoom() : false;
+
   if (mode === 'host-share') {
     els.shareTitle.textContent = 'Your half is done, ' + host + '!';
     els.shareSub.textContent = 'The left side of every pair is filled. The empty slots on the right are waiting for ' + partner + '.';
     renderStrip(els.shareStrip, state, { retakeSide: 'host', onRetake: retakeFrom });
-    els.shareNote.textContent = 'Tap one of your photos to retake it. The link below carries your photos, so it is long: copy all of it, do not let it get cut.';
+    els.shareNote.textContent = 'Tap one of your photos to retake it.' + (roomMode
+      ? ' The link below opens your strip on ' + partner + "'s phone, and their half lands next to yours."
+      : ' The link below carries your photos, so it is long: copy all of it, do not let it get cut.');
     addActionButton('Copy Link for ' + partner, 'btn-primary', copyLink);
     addShareButton();
     addActionButton('Download PNG', 'btn-ghost', downloadPNG);
     els.shareLinkbox.hidden = false;
     els.shareLink.value = await writeHash();
-    noteLinkSize();
+    noteLinkSize(roomMode);
   } else if (mode === 'partner-intro') {
+    const inRoom = Room.enabled() && !!state.roomCode;
     els.shareTitle.textContent = 'Hi, ' + host + ' already shot first!';
     els.shareSub.textContent = 'Their photos wait on the left of every pair, still sealed. Yours will appear on the right, side by side frame after frame.';
     renderStrip(els.shareStrip, state, { hideSides: ['host'] });
-    els.shareNote.textContent = 'This session runs without a server: the photos ride inside the link you opened. ' + host + "'s photos open only after your 9 photos are done, then you see the result together.";
+    els.shareNote.textContent = (inRoom
+      ? host + "'s photos sit in storage, sealed, and they open only after your 9 photos are done."
+      : 'This session runs without a server: the photos ride inside the link you opened, sealed until your 9 photos are done.')
+      + ' Then you see the result together.';
     addActionButton('Ready, My Photos Now', 'btn-primary btn-big', () => startCapture('partner', 0, false, null));
   } else { /* final */
     els.shareTitle.textContent = 'Your love strip is complete!';
@@ -340,14 +379,28 @@ async function showShare(mode) {
     els.themePicker.hidden = false;
     els.shareLinkbox.hidden = false;
     els.shareLink.value = await writeHash();
-    noteLinkSize();
+    noteLinkSize(roomMode);
   }
 
+  noteRoomMode(roomMode, mode);
   show('screen-share');
 }
 
+/* Say where the photos ended up, because it changes what the link means.
+   The host screen already says it in its own sentence, so it is skipped. */
+function noteRoomMode(roomMode, mode) {
+  if (roomMode && mode !== 'host-share') {
+    els.shareNote.textContent = (els.shareNote.textContent
+      + ' The photos sit in storage, so this link stays short and the photos keep their full size.').trim();
+  } else if (Room.enabled() && state.roomError) {
+    els.shareNote.textContent = (els.shareNote.textContent
+      + ' Storage is not reachable right now, so the photos had to be packed into the link instead.').trim();
+  }
+}
+
 /* The link carries the photos, so its length is capped: say so when photos had to shrink */
-function noteLinkSize() {
+function noteLinkSize(roomMode) {
+  if (roomMode) return;                 // nothing was packed into the link
   const meta = lastLinkMeta();
   if (!meta.scaled) return;
   els.shareNote.textContent = (els.shareNote.textContent + ' The photos inside the link were shrunk automatically so the link still fits in a chat.')
@@ -416,7 +469,10 @@ async function downloadPNG() {
 /* ---------- error screen ---------- */
 function showError(kind) {
   els.errActions.innerHTML = '';
-  if (kind === 'link') {
+  if (kind === 'missing') {
+    els.errMsg.textContent = 'That strip does not exist. The link may have a typo, or the strip was removed.';
+    addActionButton('Start Over', 'btn-primary', goHomeFresh, els.errActions);
+  } else if (kind === 'link') {
     els.errMsg.textContent = 'This link cannot be read. It may have been cut while sending, or its format has changed.';
     addActionButton('Start Over', 'btn-primary', goHomeFresh, els.errActions);
   } else {
@@ -427,7 +483,7 @@ function showError(kind) {
 }
 
 function goHomeFresh() {
-  history.replaceState(null, '', location.href.split('#')[0]);
+  history.replaceState(null, '', location.pathname);
   state = null;
   session = null;
   show('screen-home');
@@ -435,7 +491,7 @@ function goHomeFresh() {
 
 /* ---------- init ---------- */
 function goHome() {
-  history.replaceState(null, '', location.href.split('#')[0]);
+  history.replaceState(null, '', location.pathname);
   if (state && (hasAny(state.hostPhotos) || hasAny(state.partnerPhotos))) saveDraft(state);
   session = null;
   Camera.stop();
@@ -480,6 +536,11 @@ function onStop() {
 
 function init() {
   if (typeof SITE_CREDIT === 'string') els.siteCredit.textContent = SITE_CREDIT;
+  /* The footer has to tell the truth about where photos go, and that
+     depends on whether storage is configured. */
+  els.sitePrivacy.textContent = Room.enabled()
+    ? 'Love Strip runs on your own storage: the photos go to your Supabase bucket and the link only carries a short code.'
+    : 'Love Strip runs without a server: your photos live inside the link you share, they are not sent anywhere else.';
   els.brand.addEventListener('click', (ev) => { ev.preventDefault(); goHome(); });
   els.form.addEventListener('submit', onSubmit);
   els.inpHost.addEventListener('input', () => { els.errHost.hidden = true; });
@@ -501,6 +562,22 @@ function init() {
   els.btnCamRetry.addEventListener('click', startCamera);
   els.btnCopy.addEventListener('click', copyLink);
   els.camGuide.querySelector('path').setAttribute('d', HEART_PATH_D);
+
+  /* Opened through a room link? */
+  const roomCode = (location.search.match(/[?&]r=([A-Za-z0-9]+)/) || [])[1];
+  if (roomCode) {
+    if (!Room.enabled()) { showError('missing'); return; }
+    Room.load(roomCode)
+      .then((st) => {
+        if (!st) return showError('missing');
+        state = st;
+        if (hasAny(state.partnerPhotos)) showShare('final');
+        else if (localSide() === 'host') showShare('host-share');
+        else showShare('partner-intro');
+      })
+      .catch(() => showError('missing'));
+    return;
+  }
 
   /* Opened through a link? */
   const payload = location.hash.match(/[#&]d=(.+)/);

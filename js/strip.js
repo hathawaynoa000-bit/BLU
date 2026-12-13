@@ -335,6 +335,9 @@ async function exportPNG(state, themeId) {
       const py = -boxH / 2 + innerPad;
       if (photo) {
         const im = new Image();
+        /* photos from storage are cross-origin: without this the canvas
+           would be tainted and toDataURL() would throw */
+        if (!String(photo).startsWith('data:')) im.crossOrigin = 'anonymous';
         im.src = photo;
         try { await im.decode(); } catch (e) { /* carry on even if decoding fails */ }
         try { ctx.filter = 'sepia(0.12) saturate(0.85) contrast(0.97)'; } catch (e) {}
