@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#E9F1F5">
+  <title>Love Strip: a love-shaped photo strip for long-distance couples</title>
+  <meta name="description" content="A love-shaped photo strip for long-distance couples. You shoot the left half, send the link, your partner shoots the right half.">
+  <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%2344718F" d="M12 20.5C7 16.6 3.5 13.4 3.5 9.9 3.5 7.2 5.6 5.5 7.9 5.5c1.6 0 3.1.8 4.1 2.2 1-1.4 2.5-2.2 4.1-2.2 2.3 0 4.4 1.7 4.4 4.4 0 3.5-3.5 6.7-8.5 10.6z"/></svg>'>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,500;1,9..144,650&family=Karla:wght@400;500;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=9">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="./" id="brand-home">
+    <svg class="brand-heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5C7 16.6 3.5 13.4 3.5 9.9 3.5 7.2 5.6 5.5 7.9 5.5c1.6 0 3.1.8 4.1 2.2 1-1.4 2.5-2.2 4.1-2.2 2.3 0 4.4 1.7 4.4 4.4 0 3.5-3.5 6.7-8.5 10.6z"/></svg>
+    Love Strip
+  </a>
+  <p class="brand-tag">a photo strip for long-distance couples</p>
+</header>
+
+<main id="main">
+
+  <!-- ============ HOME ============ -->
+  <section id="screen-home" class="screen" hidden>
+    <div id="resume-box" class="resume-box" hidden>
+      <p class="resume-text">You have a photo session that is not finished yet.</p>
+      <div class="resume-actions">
+        <button id="btn-resume" class="btn btn-primary">Keep going</button>
+        <button id="btn-discard" class="btn btn-quiet">Discard, start over</button>
+      </div>
+    </div>
+
+    <h1>A love-shaped photo strip,<br>filled from two cities.</h1>
+    <p class="lede">
+      You shoot first, on the left half of every pair, going from the top left.
+      One big love silhouette runs across all 18 frames: both of you trace
+      the line with your hands, and the pieces join into one whole heart.
+      Send the link and your partner shoots the right half. Four frames are
+      free pose on purpose: the two middle frames, the bottom left corner,
+      and the bottom right corner.
+    </p>
+
+    <div class="how-notes">
+      <article class="note note-left">
+        <span class="tape" aria-hidden="true"></span>
+        <h2>For whoever goes first</h2>
+        <p>
+          Set up your camera and shoot 9 poses, one at a time. Follow the love
+          line that crosses each frame in the camera preview, so your hands
+          trace the same silhouette.
+        </p>
+        <p class="note-sign">from you, today</p>
+      </article>
+      <article class="note note-right">
+        <span class="tape" aria-hidden="true"></span>
+        <h2>For your partner</h2>
+        <p>
+          Open the link you were sent: the left half is already waiting.
+          Shoot 9 poses on the right half, hands tracing the same love line,
+          until the big heart is whole.
+        </p>
+        <p class="note-sign">from them, in another city</p>
+      </article>
+    </div>
+
+    <form id="start-form" class="start-form" novalidate>
+      <div class="field">
+        <label for="inp-host">Your name</label>
+        <input id="inp-host" name="host" type="text" autocomplete="given-name" maxlength="24" placeholder="your name">
+        <p class="field-err" id="err-host" hidden></p>
+      </div>
+      <div class="field">
+        <label for="inp-partner">Partner's name</label>
+        <input id="inp-partner" name="partner" type="text" autocomplete="off" maxlength="24" placeholder="partner's name">
+      </div>
+      <button type="submit" class="btn btn-primary btn-big">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Zm4.5 11V5m-3 3.5h-1.7m1.7 3.5h-1.7m1.7 3.5h-1.7M20 10.5h-2a1.5 1.5 0 0 0-1.5 1.5v1a1.5 1.5 0 0 0 1.5 1.5h2"/></svg>
+        Shoot My Half First
+      </button>
+    </form>
+  </section>
+
+  <!-- ============ CAPTURE (host & partner & retake) ============ -->
+  <section id="screen-capture" class="screen" hidden>
+    <div class="capture-grid">
+      <div class="camera-side">
+        <div class="camera-shell">
+          <video id="cam" autoplay playsinline muted></video>
+          <svg id="cam-guide" class="cam-guide is-off" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d=""/></svg>
+          <div id="countdown" class="countdown" role="status" aria-live="polite"></div>
+          <div id="flash" class="flash" aria-hidden="true"></div>
+          <div id="cam-loading" class="cam-state">
+            <span class="spin" aria-hidden="true"></span>
+            <p>Warming up the camera&hellip;</p>
+          </div>
+          <div id="cam-error" class="cam-state cam-state-err" hidden>
+            <p id="cam-error-msg">The camera won't open.</p>
+            <div class="resume-actions">
+              <button id="btn-cam-retry" class="btn btn-primary">Try Again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="capture-side">
+        <p class="hand-label" id="cap-role"></p>
+        <h2 id="cap-title" tabindex="-1"></h2>
+        <p id="cap-hint" class="cap-hint"></p>
+
+        <div id="cap-map" class="mini-map" aria-hidden="true"></div>
+
+        <div class="capture-actions">
+          <button id="btn-capture" class="btn btn-primary btn-big">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Zm4.5 11V5m-3 3.5h-1.7m1.7 3.5h-1.7m1.7 3.5h-1.7M20 10.5h-2a1.5 1.5 0 0 0-1.5 1.5v1a1.5 1.5 0 0 0 1.5 1.5h2"/></svg>
+            <span id="btn-capture-label">Take Photo</span>
+          </button>
+          <button id="btn-retake-last" class="btn btn-ghost" disabled>Back One Frame</button>
+          <button id="btn-stop" class="btn btn-quiet">Stop</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SHARE / PREVIEW (host share, partner intro, final) ============ -->
+  <section id="screen-share" class="screen" hidden>
+    <h2 id="share-title" tabindex="-1"></h2>
+    <p id="share-sub" class="share-sub"></p>
+    <div id="share-strip" class="strip-wrap"></div>
+    <div id="theme-picker" class="theme-picker" hidden></div>
+    <div id="share-actions" class="share-actions"></div>
+    <div id="share-linkbox" class="linkbox" hidden>
+      <label for="share-link" class="link-label">Link to share</label>
+      <div class="link-row">
+        <input id="share-link" type="text" readonly>
+        <button id="btn-copy" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 7.5V6A2.5 2.5 0 0 1 11.5 3.5h6A2.5 2.5 0 0 1 20 6v6a2.5 2.5 0 0 1-2.5 2.5H16M6.5 9.5h6A2.5 2.5 0 0 1 15 12v6a2.5 2.5 0 0 1-2.5 2.5h-6A2.5 2.5 0 0 1 4 18v-6a2.5 2.5 0 0 1 2.5-2.5Z"/></svg>
+          Copy
+        </button>
+      </div>
+      <p id="copy-feedback" class="copy-feedback" role="status"></p>
+    </div>
+    <p id="share-note" class="share-note"></p>
+  </section>
+
+  <!-- ============ ERROR ============ -->
+  <section id="screen-error" class="screen" hidden>
+    <h2 id="err-title" tabindex="-1">Hmm, something got stuck</h2>
+    <p id="err-msg"></p>
+    <div id="err-actions" class="share-actions"></div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Love Strip runs without a server: your photos live inside the link you share, they are not sent anywhere else.</p>
+</footer>
+
+<script src="js/data.js?v=9" defer></script>
+<script src="js/camera.js?v=9" defer></script>
+<script src="js/strip.js?v=9" defer></script>
+<script src="js/app.js?v=9" defer></script>
+</body>
+</html>
