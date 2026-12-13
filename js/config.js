@@ -16,6 +16,6 @@
 
 const SITE_CREDIT = 'made by pisaang';
 
-const SUPABASE_URL = '';        // e.g. https://abcdefghijkl.supabase.co
+const SUPABASE_URL = 'https://ftxgbhzgiffsrnugetvp.supabase.co';        // e.g. https://abcdefghijkl.supabase.co
 const SUPABASE_ANON_KEY = 'sb_publishable_9qhnqiQZPTQQfPOek9bK1g_aLVyPFMs';   // Project Settings -> API -> anon / publishable key
 const SUPABASE_BUCKET = 'strip-photos';
