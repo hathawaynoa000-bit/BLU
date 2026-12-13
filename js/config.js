@@ -14,8 +14,8 @@
    browser anyway. Never put the service_role key here.
    ========================================================= */
 
-const SITE_CREDIT = 'made by @yourhandle';
+const SITE_CREDIT = 'made by pisaang';
 
 const SUPABASE_URL = '';        // e.g. https://abcdefghijkl.supabase.co
-const SUPABASE_ANON_KEY = '';   // Project Settings -> API -> anon public
+const SUPABASE_ANON_KEY = '';   // Project Settings -> API -> anon / publishable key
 const SUPABASE_BUCKET = 'strip-photos';
