@@ -247,14 +247,18 @@ async function decodeState(payload) {
 /* ---- link ----
    Full-size photos stay big on screen, but the photos carried in the link
    have to fit in a chat message. So the link tries full size first; when
-   it gets too long, the photos are shrunk in steps. */
+   it gets too long, the photos are shrunk in steps.
+   Every step encodes to WebP where the browser supports it, which carries
+   the same picture in roughly half the bytes of JPEG. */
 const LINK_BUDGET = 24000;            // longest URL we still call safe
 const LINK_STEPS = [
   null,                               // original photos
-  { w: 260, h: 325, q: 0.55 },
-  { w: 190, h: 238, q: 0.46 },
-  { w: 148, h: 185, q: 0.42 },
-  { w: 120, h: 150, q: 0.40 },        // floor: the link still works, photos get soft
+  { w: 320, h: 400, q: 0.62 },
+  { w: 260, h: 325, q: 0.60 },
+  { w: 210, h: 262, q: 0.58 },
+  { w: 175, h: 219, q: 0.55 },
+  { w: 150, h: 188, q: 0.52 },
+  { w: 122, h: 152, q: 0.48 },        // floor: the link still works, photos get soft
 ];
 let LINK_META = { scaled: false, length: 0, step: 0 };
 function lastLinkMeta() { return LINK_META; }
@@ -287,10 +291,25 @@ async function shrinkPhoto(dataUrl, w, h, q) {
     if (srcRatio > targetRatio) { sw = im.height * targetRatio; sx = (im.width - sw) / 2; }
     else { sh = im.width / targetRatio; sy = (im.height - sh) / 2; }
     ctx.drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
-    return cv.toDataURL('image/jpeg', q);
+    return encodeCanvas(cv, q);
   } catch (e) {
     return dataUrl;
   }
+}
+
+/* WebP carries the same picture in about half the bytes, and bytes are
+   exactly what makes the link long. Fall back to JPEG where it is missing. */
+let WEBP_OK = null;
+function encodeCanvas(cv, q) {
+  if (WEBP_OK === null) {
+    const probe = cv.toDataURL('image/webp', 0.8);
+    WEBP_OK = probe.startsWith('data:image/webp');
+  }
+  if (WEBP_OK) {
+    const webp = cv.toDataURL('image/webp', q);
+    if (webp.startsWith('data:image/webp')) return webp;
+  }
+  return cv.toDataURL('image/jpeg', q);
 }
 
 async function scaledCore(state, step) {

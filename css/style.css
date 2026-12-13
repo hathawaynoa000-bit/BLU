@@ -744,6 +744,22 @@ h2 { font-size: clamp(1.5rem, 3.5vw + 0.6rem, 2.1rem); }
   margin: 0;
 }
 
+/* Separate watermark: its own line, its own rule, set like a stamp
+   rather than running as part of the sentence above it */
+.site-credit {
+  border-top: 0;
+  padding-top: 1.1rem;
+  margin-top: 1.1rem;
+  border-top: 1px solid rgba(46, 74, 92, 0.16);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.site-credit:empty { display: none; }
+
 /* Love silhouette line: the pose guide. Bright over the camera,
    soft over the strip photos; the slices join up across frames */
 .cam-guide,

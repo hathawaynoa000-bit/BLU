@@ -49,6 +49,7 @@ const els = {
   errTitle: document.getElementById('err-title'),
   errMsg: document.getElementById('err-msg'),
   errActions: document.getElementById('err-actions'),
+  siteCredit: document.getElementById('site-credit'),
 };
 
 let state = null;
@@ -478,6 +479,7 @@ function onStop() {
 }
 
 function init() {
+  if (typeof SITE_CREDIT === 'string') els.siteCredit.textContent = SITE_CREDIT;
   els.brand.addEventListener('click', (ev) => { ev.preventDefault(); goHome(); });
   els.form.addEventListener('submit', onSubmit);
   els.inpHost.addEventListener('input', () => { els.errHost.hidden = true; });
