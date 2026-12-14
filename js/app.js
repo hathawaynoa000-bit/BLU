@@ -539,7 +539,7 @@ function init() {
   /* The footer has to tell the truth about where photos go, and that
      depends on whether storage is configured. */
   els.sitePrivacy.textContent = Room.enabled()
-    ? 'Love Strip runs on your own storage: the photos go to your Supabase bucket and the link only carries a short code.'
+    ? 'Love Strip does not store any data permanently; your session is cleared when you refresh or discard.'
     : 'Love Strip runs without a server: your photos live inside the link you share, they are not sent anywhere else.';
   els.brand.addEventListener('click', (ev) => { ev.preventDefault(); goHome(); });
   els.form.addEventListener('submit', onSubmit);
@@ -547,6 +547,8 @@ function init() {
   els.btnResume.addEventListener('click', tryResume);
   els.btnDiscard.addEventListener('click', () => {
     if (!confirm('Discard the previous session?')) return;
+    const draft = state || (typeof loadDraft === 'function' ? loadDraft() : null);
+    if (draft && draft.roomCode) Room.remove(draft.roomCode);
     clearDraft();
     state = null;
     els.resumeBox.hidden = true;

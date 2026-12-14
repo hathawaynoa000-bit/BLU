@@ -195,4 +195,13 @@ const Room = {
     st.partnerUrls = st.partnerPhotos.slice();
     return st;
   },
+
+  /* Delete a room row from Supabase */
+  async remove(code) {
+    if (!this.enabled() || !code) return;
+    await fetch(`${this.url()}/rest/v1/rooms?code=eq.${encodeURIComponent(code)}`, {
+      method: 'DELETE',
+      headers: this.headers(),
+    }).catch(() => {});
+  },
 };
