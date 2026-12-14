@@ -17,5 +17,5 @@
 const SITE_CREDIT = 'made by pisaang';
 
 const SUPABASE_URL = 'https://ftxgbhzgiffsrnugetvp.supabase.co';        // e.g. https://abcdefghijkl.supabase.co
-const SUPABASE_ANON_KEY = 'sb_publishable_9qhnqiQZPTQQfPOek9bK1g_aLVyPFMs';   // Project Settings -> API -> anon / publishable key
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0eGdiaHpnaWZmc3JudWdldHZwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNzgwNjUsImV4cCI6MjExMjc1NDA2NX0.ltwusN8BOcYwcNN0LCvg8fq2AFcSTwdUfZQugO88PmE';   // Project Settings -> API -> anon / publishable key
 const SUPABASE_BUCKET = 'strip-photos';
